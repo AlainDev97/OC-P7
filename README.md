@@ -205,6 +205,12 @@ p7-dfsjs-starter/
 - **API Layer**: Centralized API calls in service files
 - **Validation**: Use Zod schemas for input validation
 
+## CI/CD Documentation
+
+- [Automation plans](PLAN-AUTOMATISATION.md)
+- [Continuous Integration](CI.md)
+- [GitHub Actions](https://github.com/AlainDev97/OC-P7/actions)
+
 ## License
 
 MIT
