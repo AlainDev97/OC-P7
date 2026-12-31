@@ -8,9 +8,16 @@ dotenv.config();
 
 const app: Application = express();
 const PORT = process.env.PORT || 8080;
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:4200';
+
+// Security
+app.disable('x-powered-by');
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: [CLIENT_ORIGIN],
+}));
+
 app.use(express.json());
 
 // Routes
