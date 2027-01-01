@@ -1,22 +1,30 @@
-# Basic Dockerfile for frontend
-# Note: This is a basic version. Students should optimize it with:
-# - Multi-stage builds (build stage + nginx serve stage)
-# - Smaller base images (alpine)
-# - Security best practices
-# - Static file serving optimization
-
-FROM node:22
+# Build
+FROM node:22-bookworm-slim AS build
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY package.json package-lock.json ./
 
-RUN npm install
+RUN npm ci
 
 COPY . .
 
+ENV VITE_API_URL=/api
+
 RUN npm run build
 
-EXPOSE 4200
+# Production
+FROM nginx:stable-alpine AS production
 
-CMD ["npm", "run", "preview"]
+RUN apk upgrade --no-cache
+
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+
+USER nginx
+
+EXPOSE 8080
+
+ENTRYPOINT []
+
+CMD ["nginx", "-g", "daemon off;"]
