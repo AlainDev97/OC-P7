@@ -1,0 +1,94 @@
+name: GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Validate semantic version
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$ ]]; then
+            echo "Invalid SemVer tag"
+            exit 1
+          fi
+
+      - name: Download validated CI artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RUN_ID=$(gh run list \
+            --workflow ci.yml \
+            --branch main \
+            --event push \
+            --commit "$(git rev-parse HEAD)" \
+            --status success \
+            --json databaseId \
+            --jq '.[0].databaseId // empty')
+
+          if [ -z "$RUN_ID" ]; then
+            echo "No successful CI run found for this commit"
+            exit 1
+          fi
+
+          gh run download "$RUN_ID" \
+            --name build-client \
+            --dir release/client/dist
+
+          gh run download "$RUN_ID" \
+            --name build-server \
+            --dir release/server/dist
+
+      - name: Package release artifacts
+        run: |
+          cp client/package.json client/package-lock.json \
+            client/vite.config.ts release/client/
+
+          cp server/package.json server/package-lock.json \
+            release/server/
+
+          mkdir -p release/server/prisma
+
+          cp server/prisma/schema.prisma release/server/prisma/
+          cp -r server/prisma/migrations release/server/prisma/
+
+          test -f release/client/dist/index.html
+          test -f release/server/dist/index.js
+
+          cd release/client
+          zip -r "../orion-crm-client-${GITHUB_REF_NAME}.zip" .
+
+          cd ../server
+          zip -r "../orion-crm-server-${GITHUB_REF_NAME}.zip" .
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ARGS=()
+
+          if [[ "$GITHUB_REF_NAME" == *-rc.* ]]; then
+            ARGS+=(--prerelease)
+          fi
+
+          gh release create "$GITHUB_REF_NAME" \
+            release/*.zip \
+            --title "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --generate-notes \
+            "${ARGS[@]}"
