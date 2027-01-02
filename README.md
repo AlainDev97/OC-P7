@@ -212,6 +212,8 @@ p7-dfsjs-starter/
 - [Docker and containerization](DOCKER.MD)
 - [Continuous Delivery](CD.md)
 - [GitHub Actions](https://github.com/AlainDev97/OC-P7/actions)
+- [Semantic Versioning and Releases](RELEASE.md)
+- [GitHub Releases](https://github.com/AlainDev97/OC-P7/releases)
 
 ## License
 
