@@ -209,6 +209,8 @@ p7-dfsjs-starter/
 
 - [Automation plans](PLAN-AUTOMATISATION.md)
 - [Continuous Integration](CI.md)
+- [Docker and containerization](DOCKER.MD)
+- [Continuous Delivery](CD.md)
 - [GitHub Actions](https://github.com/AlainDev97/OC-P7/actions)
 
 ## License

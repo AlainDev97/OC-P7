@@ -1,5 +1,3 @@
-- [Docker and containerization](DOCKER.md)
-
 # Orion CRM — Conteneurisation Docker
 
 ## 1. Objectifs
