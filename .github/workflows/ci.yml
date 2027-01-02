@@ -160,16 +160,16 @@ jobs:
             -t orion-crm-server:local ./server
 
       - name: Start application
-        run: docker compose up -d --no-build --pull never
+        run: docker compose up -d --no-build --pull never --wait --wait-timeout 120
 
       - name: Run smoke tests
         run: |
           curl --fail --silent --show-error \
-            --retry 12 --retry-connrefused --retry-delay 2 \
+            --retry 12 --retry-all-errors --retry-delay 2 \
             --max-time 5 http://127.0.0.1:4200/
 
           curl --fail --silent --show-error \
-            --retry 12 --retry-connrefused --retry-delay 2 \
+            --retry 12 --retry-all-errors --retry-delay 2 \
             --max-time 5 http://127.0.0.1:4200/api/health
 
           docker compose ps -a
